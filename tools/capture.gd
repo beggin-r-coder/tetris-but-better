@@ -16,6 +16,12 @@ func _initialize() -> void:
 			var kv := a.substr(2).split("=", true, 1)
 			_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_rng.seed = int(_args.get("seed", "3"))
+	_start.call_deferred()
+
+
+func _start() -> void:
+	if _args.has("xp"):
+		root.get_node("SaveManager").profile["xp"] = int(_args["xp"])
 	var scene: String = _args.get("scene", "gameplay")
 	var paths := {
 		"gameplay": "res://scenes/gameplay/gameplay.tscn",
@@ -40,6 +46,8 @@ func _initialize() -> void:
 
 
 func _process(_delta: float) -> bool:
+	if _shots.is_empty():
+		return false
 	_frame += 1
 	var cs := current_scene
 	if _args.has("autoplay") and cs != null and cs.get("session") != null:
@@ -47,8 +55,16 @@ func _process(_delta: float) -> bool:
 		if not s.is_finished() and s.state == GameSession.State.ACTIVE and _frame % 9 == 0:
 			var cmds := [GameCommand.MOVE_LEFT, GameCommand.MOVE_RIGHT, GameCommand.ROTATE_CW]
 			s.queue_command(cmds[_rng.randi_range(0, 2)])
-			if _rng.randf() < 0.18:
+			if _rng.randf() < float(_args.get("drop_rate", "0.18")):
 				s.queue_command(GameCommand.HARD_DROP)
+	if _args.has("topout_at") and cs != null and _frame == int(_args["topout_at"]):
+		var st: GameSession = cs.session
+		st.pieces_until_shift = 99
+		for v in 4:
+			for u in st.board.size:
+				if u % 2 == 0:
+					st.board.set_rel(u, v, 3)
+		st.queue_command(GameCommand.HARD_DROP)
 	if _args.has("shift_at") and cs != null and _frame == int(_args["shift_at"]):
 		var s2: GameSession = cs.session
 		s2.debug_force_shift()

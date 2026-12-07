@@ -674,7 +674,7 @@ func _show_pause() -> void:
 
 func _show_results(stats: Dictionary, summary: Dictionary) -> void:
 	var completed := bool(stats.get("completed", false))
-	var is_best := bool(summary.get("is_best", false))
+	var is_best := bool(summary.get("is_best", false)) and int(summary.get("previous_best", 0)) > 0
 	var title := "NEW BEST" if is_best else ("TIME!" if completed else "GAME OVER")
 	var parts := _overlay_panel(title)
 	_results = parts[0]
