@@ -38,6 +38,7 @@ const DEFAULTS := {
 var _values: Dictionary = {}
 var _dirty := false
 var _save_timer := 0.0
+var _auto_cap: int = Quality.ULTRA  # runtime cap set by PerformanceGovernor
 
 
 func _ready() -> void:
@@ -94,12 +95,23 @@ func quality() -> int:
 		"medium": return Quality.MEDIUM
 		"high": return Quality.HIGH
 		"ultra": return Quality.ULTRA
-	return _auto_quality()
+	return mini(_auto_quality(), _auto_cap)
+
+
+## Called by the runtime governor when the "auto" preset misses its frame
+## budget. Runtime only (not persisted). Returns false if already at LOW.
+func lower_auto_quality() -> bool:
+	var current := mini(_auto_quality(), _auto_cap)
+	if current <= Quality.LOW:
+		return false
+	_auto_cap = current - 1
+	setting_changed.emit(&"graphics_quality", get_value(&"graphics_quality"))
+	return true
 
 
 func _auto_quality() -> int:
 	# Conservative capability heuristic; PerformanceGovernor refines it at
-	# runtime from measured frame times.
+	# runtime from measured frame times (see lower_auto_quality()).
 	if OS.has_feature("mobile") or OS.has_feature("android"):
 		var cores := OS.get_processor_count()
 		if cores >= 8:

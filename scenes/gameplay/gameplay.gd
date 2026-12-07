@@ -8,6 +8,7 @@ const MODES_DIR := "res://resources/modes/%s.tres"
 var mode_id: String = "shift"
 var config: GameModeConfig
 var session: GameSession
+var _governor := PerformanceGovernor.new()
 var library: PieceLibrary
 
 var backdrop: Backdrop
@@ -161,6 +162,7 @@ func _process(delta: float) -> void:
 		return
 	if not session.is_paused() and not session.is_finished():
 		session.advance(delta * 1000.0 * _speed_debug)
+		_govern(delta)
 	# Score count-up.
 	if _shown_score < _target_score:
 		_shown_score = minf(_target_score, _shown_score + maxf(40.0, (_target_score - _shown_score) * 12.0) * delta)
@@ -446,6 +448,14 @@ func _build_ui() -> void:
 		_debug = DebugOverlay.new()
 		_debug.gameplay = self
 		_overlay_layer.add_child(_debug)
+
+
+func _govern(delta: float) -> void:
+	if str(SettingsManager.get_value(&"graphics_quality")) != "auto":
+		return
+	_governor.target_fps = 60 if Engine.max_fps <= 0 else Engine.max_fps
+	if _governor.feed(delta) and SettingsManager.lower_auto_quality():
+		print_verbose("PerformanceGovernor: lowered quality (window avg %.1f ms)" % _governor.last_window_ms)
 
 
 func _apply_visual_settings() -> void:

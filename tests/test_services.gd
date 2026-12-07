@@ -141,3 +141,25 @@ func test_daily_seed_is_stable_per_day() -> void:
 	var c := hash("gravity-shift-daily-2026-12-08") & 0x7FFFFFFF
 	assert_eq(a, b)
 	assert_ne(a, c)
+
+
+func test_performance_governor_drops_only_after_sustained_overrun() -> void:
+	var g := PerformanceGovernor.new()
+	g.target_fps = 60
+	var drops := 0
+	for i in 600:  # 10 s at a healthy 60 fps
+		if g.feed(1.0 / 60.0):
+			drops += 1
+	assert_eq(drops, 0, "healthy frames never drop quality")
+	# Pause / app-switch spikes are ignored.
+	assert_false(g.feed(2.0))
+	# Sustained 40 fps (25 ms > 16.7 ms * 1.2) drops after warm-up + two windows.
+	g = PerformanceGovernor.new()
+	g.target_fps = 60
+	var frames_to_drop := -1
+	for i in 400:
+		if g.feed(0.025):
+			frames_to_drop = i
+			break
+	assert_true(frames_to_drop > 0, "sustained overrun drops quality")
+	assert_true(frames_to_drop >= 270, "needs two full windows, got %d" % frames_to_drop)
