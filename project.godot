@@ -1,0 +1,58 @@
+; Engine configuration file.
+; GRAVITY//SHIFT — DashPanda Games
+
+config_version=5
+
+[application]
+
+config/name="GRAVITY//SHIFT"
+config/description="A gravity-shifting arcade puzzle game by DashPanda Games."
+config/version="0.1.0"
+run/main_scene="res://scenes/boot/boot.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+config/icon="res://assets/icons/icon.svg"
+boot_splash/bg_color=Color(0.0314, 0.0353, 0.051, 1)
+boot_splash/show_image=false
+run/low_processor_mode=false
+
+[autoload]
+
+SettingsManager="*res://autoload/settings_manager.gd"
+SaveManager="*res://autoload/save_manager.gd"
+ThemeManager="*res://autoload/theme_manager.gd"
+AudioManager="*res://autoload/audio_manager.gd"
+HapticsManager="*res://autoload/haptics_manager.gd"
+SceneManager="*res://autoload/scene_manager.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=450
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+window/vsync/vsync_mode=1
+
+[gui]
+
+common/snap_controls_to_pixels=true
+theme/default_font_antialiasing=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.0314, 0.0353, 0.051, 1)
+2d/snap/snap_2d_transforms_to_pixel=false

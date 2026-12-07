@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PieceLibrary" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://core/pieces/piece_library.gd" id="lib"]
+[ext_resource type="Script" path="res://core/pieces/piece_definition.gd" id="def"]
+[ext_resource type="Resource" path="res://resources/pieces/beam.tres" id="p0"]
+[ext_resource type="Resource" path="res://resources/pieces/core.tres" id="p1"]
+[ext_resource type="Resource" path="res://resources/pieces/prism.tres" id="p2"]
+[ext_resource type="Resource" path="res://resources/pieces/hook.tres" id="p3"]
+[ext_resource type="Resource" path="res://resources/pieces/latch.tres" id="p4"]
+[ext_resource type="Resource" path="res://resources/pieces/step.tres" id="p5"]
+[ext_resource type="Resource" path="res://resources/pieces/stair.tres" id="p6"]
+[ext_resource type="Resource" path="res://resources/pieces/shard.tres" id="p7"]
+[ext_resource type="Resource" path="res://resources/pieces/rail.tres" id="p8"]
+[ext_resource type="Resource" path="res://resources/pieces/nova.tres" id="p9"]
+[ext_resource type="Resource" path="res://resources/pieces/vertex.tres" id="p10"]
+
+[resource]
+script = ExtResource("lib")
+pieces = Array[ExtResource("def")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7"), ExtResource("p8"), ExtResource("p9"), ExtResource("p10")])
