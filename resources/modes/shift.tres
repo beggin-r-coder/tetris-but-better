@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GameModeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/game_modes/game_mode_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shift"
+display_name = "SHIFT"
+tagline = "The flagship experience."
+description = "Gravity rotates every six placements. Read the meter, shape the stack, and let the shift do the work."
+accent = Color(0.4667, 0.9098, 1.0000, 1.0000)
+icon = &"shift"
+shift_interval = 6
+gravity_sequence = 0
+settle_mode = 0

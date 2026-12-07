@@ -42,6 +42,8 @@ enum SettleMode { CELLS, CLUSTERS }
 @export var daily: bool = false
 ## Softer presentation (Zen).
 @export var calm_presentation: bool = false
+## Zen: topping out clears the board and play continues.
+@export var reset_on_top_out: bool = false
 ## Fixed seed (0 = random / daily-derived).
 @export var fixed_seed: int = 0
 ## Forced opening piece ids (puzzles / daily).

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ThemeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/themes/theme_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cosmos"
+display_name = "COSMOS"
+description = "Galaxy glass scattered across deep space."
+unlock_level = 13
+background_top = Color(0.0196, 0.0157, 0.0471, 1.0000)
+background_bottom = Color(0.0627, 0.0431, 0.1490, 1.0000)
+accent = Color(0.5412, 0.4196, 1.0000, 1.0000)
+accent2 = Color(1.0000, 0.4196, 0.8392, 1.0000)
+highlight = Color(0.9490, 0.9294, 1.0000, 1.0000)
+glass = 0.75
+gloss = 0.6
+edge_glow = 1.1
+inner_glow = 0.7
+shatter = 7
+ambient = 2
+particle_gravity = 60.0
+piece_colors = PackedColorArray(0.5412, 0.4196, 1.0000, 1.0000, 0.3098, 0.3569, 1.0000, 1.0000, 0.8196, 0.4196, 1.0000, 1.0000, 0.4196, 0.8784, 1.0000, 1.0000, 1.0000, 0.4196, 0.8392, 1.0000, 0.3529, 0.2392, 0.8471, 1.0000, 0.7098, 0.6392, 1.0000, 1.0000, 0.2392, 0.5451, 1.0000, 1.0000)

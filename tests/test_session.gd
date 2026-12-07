@@ -475,3 +475,17 @@ func test_beam_can_rotate_immediately_after_spawn() -> void:
 	s.step()
 	assert_eq(s.active.rotation, 1, "ceiling kick allows rotation at the top")
 	assert_eq(s.validate(), "")
+
+
+func test_zen_reset_on_top_out_continues() -> void:
+	var rows := PackedStringArray()
+	for i in 12:
+		rows.append("#.#.#.#.#.#.")
+	var cfg := GameModeConfig.new()
+	cfg.initial_rows = rows
+	cfg.reset_on_top_out = true
+	var s := GameSession.new(cfg, 1)
+	s.start()
+	assert_eq(s.state, S.ACTIVE, "zen keeps playing")
+	assert_eq(s.board.occupied_count(), 0)
+	assert_eq(s.stats["resets"], 1)

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ThemeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/themes/theme_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cryo"
+display_name = "CRYO"
+description = "Frozen crystal under pale arctic light."
+unlock_level = 4
+background_top = Color(0.0235, 0.0431, 0.0706, 1.0000)
+background_bottom = Color(0.0510, 0.1020, 0.1569, 1.0000)
+accent = Color(0.6235, 0.8941, 1.0000, 1.0000)
+accent2 = Color(0.9098, 0.9686, 1.0000, 1.0000)
+highlight = Color(1.0000, 1.0000, 1.0000, 1.0000)
+glass = 0.7
+gloss = 0.8
+edge_glow = 0.9
+inner_glow = 0.4
+frost = 0.85
+shatter = 2
+ambient = 4
+particle_gravity = 600.0
+piece_colors = PackedColorArray(0.8118, 0.9373, 1.0000, 1.0000, 0.5608, 0.8471, 1.0000, 1.0000, 0.3725, 0.7216, 1.0000, 1.0000, 0.9098, 0.9686, 1.0000, 1.0000, 0.6588, 0.7843, 1.0000, 1.0000, 0.4980, 0.9020, 1.0000, 1.0000, 0.7255, 0.8863, 0.9608, 1.0000, 0.2980, 0.6196, 0.9176, 1.0000)

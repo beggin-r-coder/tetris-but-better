@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GameModeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/game_modes/game_mode_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"zen"
+display_name = "ZEN"
+tagline = "No pressure. Just flow."
+description = "Slower pieces, gentle shifts and a calm soundtrack. Topping out simply resets the board."
+accent = Color(0.3569, 1.0000, 0.6902, 1.0000)
+icon = &"zen"
+shift_interval = 8
+speed_factor = 0.55
+max_level = 10
+lock_delay_ms = 700
+competitive = false
+calm_presentation = true
+reset_on_top_out = true
+score_multiplier = 0.5

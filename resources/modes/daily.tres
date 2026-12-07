@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GameModeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/game_modes/game_mode_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"daily"
+display_name = "DAILY SHIFT"
+tagline = "One seed. Everyone, every day."
+description = "The same starting board, piece sequence and gravity pattern for the whole day. Scores are kept on this device."
+accent = Color(0.6549, 0.5451, 0.9804, 1.0000)
+icon = &"daily"
+shift_interval = 6
+gravity_sequence = 2
+garbage_rows = 3
+daily = true
+unlock_level = 2

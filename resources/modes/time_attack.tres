@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GameModeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/game_modes/game_mode_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"time_attack"
+display_name = "TIME ATTACK"
+tagline = "Two minutes. Everything counts."
+description = "A fixed two-minute sprint. Combos and cascades are your only route to the top."
+accent = Color(1.0000, 0.7059, 0.3608, 1.0000)
+icon = &"time"
+shift_interval = 5
+start_level = 3
+speed_factor = 1.0
+time_limit_ms = 120000

@@ -70,6 +70,7 @@ signal level_changed(level: int)
 signal combo_changed(combo: int)
 signal shift_meter_changed(remaining: int, interval: int, next_k: int)
 signal game_over(stats: Dictionary)
+signal board_reset
 signal session_completed(stats: Dictionary)
 
 # --- Configuration -------------------------------------------------------
@@ -472,6 +473,14 @@ func _spawn_type(type_id: int) -> void:
 			piece.position = pos
 			found = true
 			break
+	if not found and config.reset_on_top_out:
+		board.clear()
+		stats["resets"] = int(stats.get("resets", 0)) + 1
+		board_reset.emit()
+		var pos0 := Vector2i(base_x, base_y)
+		if board.fits(piece.cells_at(pos0, 0)):
+			piece.position = pos0
+			found = true
 	if not found:
 		active = null
 		_finish(false)

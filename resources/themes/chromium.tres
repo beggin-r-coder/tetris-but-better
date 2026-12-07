@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ThemeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/themes/theme_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"chromium"
+display_name = "CHROMIUM"
+description = "Brushed metal, machined to the micron."
+unlock_level = 16
+background_top = Color(0.0275, 0.0314, 0.0392, 1.0000)
+background_bottom = Color(0.0784, 0.0902, 0.1098, 1.0000)
+accent = Color(0.8314, 0.8627, 0.9098, 1.0000)
+accent2 = Color(0.4667, 0.9098, 1.0000, 1.0000)
+highlight = Color(1.0000, 1.0000, 1.0000, 1.0000)
+glass = 0.2
+gloss = 0.9
+edge_glow = 0.5
+inner_glow = 0.15
+metallic = 1.0
+shatter = 4
+ambient = 0
+corner_radius = 0.1
+piece_colors = PackedColorArray(0.9020, 0.9216, 0.9490, 1.0000, 0.7255, 0.7647, 0.8196, 1.0000, 0.5569, 0.6078, 0.6902, 1.0000, 0.8314, 0.8627, 0.9098, 1.0000, 0.6510, 0.6980, 0.7686, 1.0000, 0.9490, 0.9608, 0.9804, 1.0000, 0.4902, 0.5412, 0.6275, 1.0000, 0.7843, 0.8196, 0.8706, 1.0000)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GameModeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/game_modes/game_mode_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"chaos"
+display_name = "CHAOS"
+tagline = "Unpredictable gravity."
+description = "Shifts every four placements in a seeded random direction, and blocks fall as connected structures, so chain reactions run deep."
+accent = Color(1.0000, 0.3294, 0.4392, 1.0000)
+icon = &"chaos"
+shift_interval = 4
+gravity_sequence = 3
+settle_mode = 1
+start_level = 3
+speed_factor = 1.15
+score_multiplier = 1.5
+unlock_level = 3

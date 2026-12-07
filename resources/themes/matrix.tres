@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ThemeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/themes/theme_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"matrix"
+display_name = "MATRIX"
+description = "Emerald signal on absolute black."
+unlock_level = 8
+background_top = Color(0.0078, 0.0157, 0.0118, 1.0000)
+background_bottom = Color(0.0157, 0.0627, 0.0392, 1.0000)
+accent = Color(0.2235, 1.0000, 0.5333, 1.0000)
+accent2 = Color(0.6157, 1.0000, 0.7216, 1.0000)
+highlight = Color(0.9020, 1.0000, 0.9412, 1.0000)
+glass = 0.35
+gloss = 0.3
+edge_glow = 1.2
+inner_glow = 0.6
+shatter = 1
+ambient = 6
+particle_gravity = 500.0
+corner_radius = 0.06
+piece_colors = PackedColorArray(0.2235, 1.0000, 0.5333, 1.0000, 0.1216, 0.8196, 0.4196, 1.0000, 0.6157, 1.0000, 0.7216, 1.0000, 0.1686, 0.7137, 0.4510, 1.0000, 0.4235, 1.0000, 0.6196, 1.0000, 0.0784, 0.6588, 0.3529, 1.0000, 0.7686, 1.0000, 0.8392, 1.0000, 0.3020, 1.0000, 0.4863, 1.0000)

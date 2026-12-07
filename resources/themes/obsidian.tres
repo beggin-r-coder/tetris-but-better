@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ThemeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/themes/theme_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"obsidian"
+display_name = "OBSIDIAN"
+description = "Black glass. White light. Nothing else."
+unlock_level = 2
+background_top = Color(0.0196, 0.0196, 0.0196, 1.0000)
+background_bottom = Color(0.0549, 0.0588, 0.0706, 1.0000)
+accent = Color(0.9490, 0.9569, 0.9725, 1.0000)
+accent2 = Color(0.5608, 0.5882, 0.6392, 1.0000)
+highlight = Color(1.0000, 1.0000, 1.0000, 1.0000)
+glass = 0.9
+gloss = 0.85
+edge_glow = 0.55
+inner_glow = 0.2
+shatter = 0
+ambient = 0
+piece_colors = PackedColorArray(0.9490, 0.9569, 0.9725, 1.0000, 0.6824, 0.7059, 0.7529, 1.0000, 0.4353, 0.4667, 0.5255, 1.0000, 0.8745, 0.8902, 0.9176, 1.0000, 0.5608, 0.5882, 0.6392, 1.0000, 0.7686, 0.7882, 0.8235, 1.0000, 0.3608, 0.3882, 0.4392, 1.0000, 0.9137, 0.9255, 0.9451, 1.0000)

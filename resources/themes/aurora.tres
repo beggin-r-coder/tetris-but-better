@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ThemeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/themes/theme_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"aurora"
+display_name = "AURORA"
+description = "Cyan and violet glass with flowing light."
+unlock_level = 0
+background_top = Color(0.0314, 0.0353, 0.0510, 1.0000)
+background_bottom = Color(0.0706, 0.0784, 0.1490, 1.0000)
+accent = Color(0.4667, 0.9098, 1.0000, 1.0000)
+accent2 = Color(1.0000, 0.2392, 0.6471, 1.0000)
+highlight = Color(0.9176, 0.9843, 1.0000, 1.0000)
+glass = 0.8
+gloss = 0.65
+edge_glow = 1.0
+inner_glow = 0.55
+shatter = 0
+ambient = 1
+piece_colors = PackedColorArray(0.4667, 0.9098, 1.0000, 1.0000, 0.6549, 0.5451, 0.9804, 1.0000, 1.0000, 0.3098, 0.7216, 1.0000, 1.0000, 0.7608, 0.3020, 1.0000, 0.3569, 0.5490, 1.0000, 1.0000, 0.3569, 1.0000, 0.6902, 1.0000, 1.0000, 0.4196, 0.5412, 1.0000, 0.3020, 0.8784, 0.8157, 1.0000)
