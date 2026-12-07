@@ -78,7 +78,7 @@ func _load_config() -> GameModeConfig:
 func _start_session() -> void:
 	config = _load_config()
 	if config.daily:
-		var d := Time.get_date_dict_from_system()
+		var d := Time.get_date_dict_from_system(true)  # UTC: same puzzle worldwide
 		_daily_key = "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]
 		_seed = hash("gravity-shift-daily-" + _daily_key) & 0x7FFFFFFF
 	elif config.fixed_seed != 0:

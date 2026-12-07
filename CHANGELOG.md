@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/).
+
+## [0.1.0] - 2026-12-07
+
+### Added
+- Deterministic simulation core: gravity coordinate frames, 12×12 board,
+  11 data-driven pieces, seeded weighted bag, rotation with wall and ceiling
+  kicks, lock delay with reset cap, hold, 3-piece preview, fixed 4 ms ticks,
+  command log replay.
+- Gravity shifts every N pieces (CW, CCW, pendulum, chaos), per-cell and
+  cluster settling, cascade chains, scoring with combos, cascade multipliers
+  and perfect clears.
+- Modes: SHIFT, ZEN, TIME ATTACK, DAILY SHIFT (UTC-date seed), CHAOS.
+- Presentation: glass block shader with colorblind glyph atlas, rotating
+  arena, settle and clear animations, pooled particles, screen shake, popups,
+  shift meter and chevrons.
+- 8 themes unlocked by player level. XP, levels, 12 achievements, stats screen.
+- Procedural SFX and a 5-layer adaptive music loop. Haptic patterns.
+- Touch pad, gesture controls, keyboard and gamepad. DAS/ARR settings.
+- Accessibility: colorblind modes, high contrast, reduced motion, shake scale,
+  control size, left-handed layout.
+- Versioned atomic save with backup and corruption recovery. Debounced
+  settings save.
+- Monetization mock interface and ad frequency policy (not wired to the UI).
+- Runtime performance governor for the auto quality preset.
+- Debug overlay (debug builds, F3, F4–F12 scenario keys).
+- Headless test suite (65 tests), lint, capture, and benchmark tools.
+- Documentation set.
