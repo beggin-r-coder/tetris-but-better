@@ -56,11 +56,24 @@ func _draw() -> void:
 	var col := accent.lerp(ThemeManager.accent2(), pulse if warn else 0.0)
 	var font := UIKit.body_font("bold", 3)
 	var done := interval - remaining
-	draw_string(font, Vector2(0, 24), "GRAVITY SHIFT", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ThemeManager.TEXT_SECONDARY)
 	var right := "NEXT: %s" % direction_word()
 	if warn:
 		right = "SHIFT ON NEXT LOCK"
-	draw_string(font, Vector2(0, 24), right, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 60, 22, col)
+	# Narrow layouts (landscape side column): drop the caption and shrink the
+	# status text so the two never overlap.
+	var avail := size.x - 60.0
+	var caption := "GRAVITY SHIFT"
+	var cap_w := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	var fs := 22
+	if cap_w + font.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 16.0 > avail:
+		caption = ""
+		while fs > 14 and font.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > avail:
+			fs -= 1
+	if caption != "":
+		draw_string(font, Vector2(0, 24), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ThemeManager.TEXT_SECONDARY)
+		draw_string(font, Vector2(0, 24), right, HORIZONTAL_ALIGNMENT_RIGHT, avail, 22, col)
+	else:
+		draw_string(font, Vector2(0, 24), right, HORIZONTAL_ALIGNMENT_LEFT, avail, fs, col)
 	# Segmented bar.
 	var bar_y := 40.0
 	var bar_h := 12.0

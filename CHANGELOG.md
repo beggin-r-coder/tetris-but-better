@@ -12,6 +12,9 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 - GitHub Actions workflow: tests, then Web build to Pages and APK to the
   `test-build` pre-release.
 
+- Landscape layout for wide web and desktop windows (gameplay, home, menus,
+  overlays), switching live when the window is resized.
+
 ### Fixed
 - The Android back button no longer quits the app mid-game. It pauses or
   resumes in game and navigates back in menus.

@@ -87,6 +87,9 @@ The release Web export was served locally and driven with Playwright in
 headless Chromium (SwiftShader WebGL2). It boots to the menu, PLAY starts
 SHIFT, and keyboard play works through a gravity shift. No console errors.
 Software rendering gave about 50 FPS (not a performance claim).
+A follow-up check of the landscape layout at 1440×810 covered home and
+keyboard play. It then resized to 540×900 mid-game (switching to portrait)
+and back to landscape. State was kept and there were no console errors.
 
 ## Manual test checklist (device)
 

@@ -100,12 +100,23 @@ adb install -r build/android/gravity-shift.apk
 | Output | `build/android/gravity-shift.apk` | `build/web/index.html` |
 | Package / variant | `com.dashpanda.gravityshift`, v0.1.0 (code 1) | no threads, no GDExtension |
 | Architectures | arm64-v8a, armeabi-v7a | wasm32 |
-| Notable | Portrait, immersive, VIBRATE permission, adaptive icon | Canvas fills the window. Portrait layout letterboxed in landscape windows (`window/stretch/aspect.web = keep`) |
+| Notable | Portrait, immersive, VIBRATE permission, adaptive icon | Canvas fills the window. Switches between portrait and landscape layouts with the window shape |
 
 `tests/`, `tools/` and `docs/` are excluded from both exports. Launcher icons
 are generated from `assets/icons/icon.svg` by `tools/make_icons.gd`.
 
 ## Platform notes
+
+- **Landscape layout (web and desktop):** `SceneManager` watches the window
+  shape. A wide window (more than 5% wider than tall) switches the base
+  resolution to 1280×720 and the scenes rearrange:
+  - Gameplay puts the board in the middle at full height, with score, hold and
+    mode on the left and next pieces and the gravity meter on the right.
+  - Non-touch screens show a keyboard legend instead of the touch pad.
+  - The home screen splits into two columns. Sub-screens and settings use a
+    centred column. Overlays shrink to fit.
+  - Resizing switches layouts live, mid-game.
+  - The Android build is portrait-locked and always uses the portrait layout.
 
 - **Android back button:** pauses or resumes in game, returns to the menu from
   the results screen, goes from a menu screen to home, and exits from home.

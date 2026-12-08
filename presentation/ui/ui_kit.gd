@@ -270,6 +270,13 @@ static func spacer(h: float) -> Control:
 	return c
 
 
+static func vspacer() -> Control:
+	var c := Control.new()
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
 static func hspacer(w: float = 0.0, expand: bool = true) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(w, 0)
@@ -307,6 +314,12 @@ static func logo(size: int) -> RichTextLabel:
 
 
 ## Safe-area margins in viewport units for the current window.
+## Horizontal margin that keeps content in a centred, readable column on
+## wide (landscape) screens; returns `base` on narrow ones.
+static func column_margin(width: float, base: float, max_content: float = 820.0) -> int:
+	return int(maxf(base, (width - max_content) * 0.5))
+
+
 static func safe_margins(vp: Viewport) -> Dictionary:
 	var out := {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 	var screen := DisplayServer.screen_get_size()

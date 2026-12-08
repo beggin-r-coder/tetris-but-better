@@ -5,7 +5,16 @@ extends Node
 const MAIN_MENU := "res://scenes/main_menu/main_menu.tscn"
 const GAMEPLAY := "res://scenes/gameplay/gameplay.tscn"
 
+## Emitted when the window switches between portrait and landscape layouts.
+signal orientation_changed(landscape: bool)
+
+const PORTRAIT_BASE := Vector2i(720, 1280)
+const LANDSCAPE_BASE := Vector2i(1280, 720)
+
 var params: Dictionary = {}
+## True when the UI uses the landscape layout (wide desktop/web windows).
+## The Android build is portrait-locked and always stays false.
+var landscape := false
 var _overlay: ColorRect
 var _layer: CanvasLayer
 var _busy := false
@@ -22,6 +31,31 @@ func _ready() -> void:
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.modulate.a = 0.0
 	_layer.add_child(_overlay)
+	get_tree().root.size_changed.connect(_update_orientation)
+	_update_orientation()
+
+
+## Picks the base resolution from the window shape: 720x1280 for portrait,
+## 1280x720 for landscape, so UI elements keep the same size on screen and
+## only the arrangement changes. Hysteresis avoids flicker near square.
+func _update_orientation() -> void:
+	var win := get_tree().root
+	var s := win.size
+	if s.x <= 0 or s.y <= 0:
+		return
+	var l := landscape
+	if OS.has_feature("mobile"):
+		l = false
+	elif s.x > s.y * 1.05:
+		l = true
+	elif s.x < s.y * 0.95:
+		l = false
+	var base := LANDSCAPE_BASE if l else PORTRAIT_BASE
+	if win.content_scale_size != base:
+		win.content_scale_size = base
+	if l != landscape:
+		landscape = l
+		orientation_changed.emit(l)
 
 
 func goto(path: String, p_params: Dictionary = {}) -> void:

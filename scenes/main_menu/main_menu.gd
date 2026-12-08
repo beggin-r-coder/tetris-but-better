@@ -19,6 +19,9 @@ func _ready() -> void:
 	_screen_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_screen_host)
 	_margin = UIKit.safe_margins(get_viewport())
+	SceneManager.orientation_changed.connect(func(_l: bool) -> void:
+		if _current != null:
+			show_screen(str(_current.name)))
 	AudioManager.start_music()
 	AudioManager.set_muffled(false)
 	AudioManager.set_intensity_cap(1.0)
@@ -56,8 +59,10 @@ func show_screen(id: String) -> void:
 			sp.closed.connect(func() -> void: show_screen("home"))
 			next = sp
 		_: next = _build_home()
-	next.name = id
 	var old := _current
+	if old != null:
+		old.name = "_leaving"  # free the name so the new screen keeps its id
+	next.name = id
 	_current = next
 	_screen_host.add_child(next)
 	if old != null:
@@ -83,6 +88,9 @@ func _page(title: String) -> Array:
 	margin.add_theme_constant_override("margin_top", 28 + int(_margin["top"]))
 	margin.add_theme_constant_override("margin_bottom", 24 + int(_margin["bottom"]))
 	page.add_child(margin)
+	page.resized.connect(func() -> void:
+		margin.add_theme_constant_override("margin_left", UIKit.column_margin(page.size.x, 32 + float(_margin["left"])))
+		margin.add_theme_constant_override("margin_right", UIKit.column_margin(page.size.x, 32 + float(_margin["right"]))))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 16)
 	margin.add_child(v)
@@ -129,9 +137,23 @@ func _build_home() -> Control:
 	margin.add_theme_constant_override("margin_top", 28 + int(_margin["top"]))
 	margin.add_theme_constant_override("margin_bottom", 32 + int(_margin["bottom"]))
 	page.add_child(margin)
+	var land := SceneManager.landscape
+	# Portrait: one column. Landscape: logo + sculpture left, menu right.
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
-	margin.add_child(v)
+	var art := v
+	if land:
+		var cols := HBoxContainer.new()
+		cols.add_theme_constant_override("separation", 48)
+		margin.add_child(cols)
+		art = VBoxContainer.new()
+		art.add_theme_constant_override("separation", 10)
+		art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cols.add_child(art)
+		v.custom_minimum_size = Vector2(500, 0)
+		cols.add_child(v)
+	else:
+		margin.add_child(v)
 	# Top row: profile badge + statistics.
 	var top := HBoxContainer.new()
 	var profile := UIKit.icon_button("user", 72)
@@ -161,16 +183,21 @@ func _build_home() -> Control:
 	stats.pressed.connect(func() -> void: show_screen("stats"))
 	top.add_child(stats)
 	v.add_child(top)
-	v.add_child(UIKit.spacer(10))
+	if land:
+		art.add_child(UIKit.spacer(18))
+	else:
+		v.add_child(UIKit.spacer(10))
 	var logo := UIKit.logo(64)
-	v.add_child(logo)
+	art.add_child(logo)
 	var tag := UIKit.caption("A NEW DIMENSION OF FALLING BLOCKS", 20)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(tag)
+	art.add_child(tag)
 	var sculpture := GlassStructure.new()
 	sculpture.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sculpture.custom_minimum_size = Vector2(0, 300)
-	v.add_child(sculpture)
+	sculpture.custom_minimum_size = Vector2(0, 260 if land else 300)
+	art.add_child(sculpture)
+	if land:
+		v.add_child(UIKit.vspacer())
 	var buttons := VBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 14)
 	var play := UIKit.button("PLAY", "play", "PrimaryButton")

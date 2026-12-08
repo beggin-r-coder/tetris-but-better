@@ -23,6 +23,12 @@ func _ready() -> void:
 	margin.add_theme_constant_override("margin_top", 28 + int(m["top"]))
 	margin.add_theme_constant_override("margin_bottom", 24 + int(m["bottom"]))
 	add_child(margin)
+	var fit_column := func() -> void:
+		var w := get_viewport_rect().size.x if size.x <= 0.0 else size.x
+		margin.add_theme_constant_override("margin_left", UIKit.column_margin(w, 32 + float(m["left"])))
+		margin.add_theme_constant_override("margin_right", UIKit.column_margin(w, 32 + float(m["right"])))
+	resized.connect(fit_column)
+	fit_column.call()
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 16)
 	margin.add_child(root)

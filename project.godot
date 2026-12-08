@@ -33,7 +33,6 @@ window/size/window_width_override=450
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/stretch/aspect.web="keep"
 window/handheld/orientation=1
 window/vsync/vsync_mode=1
 
