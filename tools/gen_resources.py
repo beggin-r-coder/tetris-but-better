@@ -19,6 +19,8 @@ def val(v):
         return "true" if v else "false"
     if isinstance(v, str) and v.startswith("#"):
         return col(v)
+    if isinstance(v, str) and v.startswith("Color("):
+        return v
     if isinstance(v, str) and v.startswith("&"):
         return f'&"{v[1:]}"'
     if isinstance(v, str):
@@ -63,6 +65,9 @@ MODES = [
 ]
 
 PAL = {
+    # Optical crystal: aquamarine, amethyst, rose quartz, amber, sapphire,
+    # emerald, ruby, moonstone (slot order matches the other palettes).
+    "optical":  ["#39cde0", "#9165e8", "#e779ae", "#e8b65d", "#5285ed", "#43cfa1", "#e85d78", "#9fb4d8"],
     "aurora":   ["#77e8ff", "#a78bfa", "#ff4fb8", "#ffc24d", "#5b8cff", "#5bffb0", "#ff6b8a", "#4de0d0"],
     "obsidian": ["#f2f4f8", "#aeb4c0", "#6f7786", "#dfe3ea", "#8f96a3", "#c4c9d2", "#5c6370", "#e9ecf1"],
     "cryo":     ["#cfefff", "#8fd8ff", "#5fb8ff", "#e8f7ff", "#a8c8ff", "#7fe6ff", "#b9e2f5", "#4c9eea"],
@@ -74,30 +79,50 @@ PAL = {
 }
 
 THEMES = [
-    dict(id="&aurora", display_name="AURORA", description="Cyan and violet glass with flowing light.", unlock_level=0,
-         background_top="#08090d", background_bottom="#121426", accent="#77e8ff", accent2="#ff3da5", highlight="#eafbff",
-         glass=0.8, gloss=0.65, edge_glow=1.0, inner_glow=0.55, shatter=0, ambient=1),
+    dict(id="&optical", display_name="OPTICAL", description="Polished optical crystal under soft studio light.", unlock_level=0,
+         background_top="#050609", background_bottom="#0a0c14", surface="#11141d", accent="#7fe3f0", accent2="#a98bfa", highlight="#f1f4f8",
+         grid="Color(0.106, 0.125, 0.169, 1)",
+         glass_opacity=0.66, bevel_width=0.17, glass_depth=0.78, fresnel_strength=0.85, specular_strength=0.8,
+         specular_softness=0.55, iridescence_strength=0.28, emission_strength=0.1, shadow_strength=0.45,
+         environment_tint="#8fd8ff", environment_tint2="#b49cff", shatter=0, ambient=1),
+    dict(id="&aurora", display_name="AURORA", description="Iridescent glass washed in flowing northern light.", unlock_level=0,
+         background_top="#06070c", background_bottom="#101326", accent="#77e8ff", accent2="#ff3da5", highlight="#eafbff",
+         glass_opacity=0.72, glass_depth=0.65, fresnel_strength=0.95, specular_strength=0.75, iridescence_strength=0.7,
+         emission_strength=0.18, environment_tint="#77e8ff", environment_tint2="#ff7fd0", shatter=0, ambient=1),
     dict(id="&obsidian", display_name="OBSIDIAN", description="Black glass. White light. Nothing else.", unlock_level=2,
-         background_top="#050505", background_bottom="#0e0f12", accent="#f2f4f8", accent2="#8f96a3", highlight="#ffffff",
-         glass=0.9, gloss=0.85, edge_glow=0.55, inner_glow=0.2, shatter=0, ambient=0),
+         background_top="#040404", background_bottom="#0c0d10", accent="#f2f4f8", accent2="#8f96a3", highlight="#ffffff",
+         glass_opacity=0.92, glass_depth=0.95, fresnel_strength=1.1, specular_strength=1.0, specular_softness=0.35,
+         iridescence_strength=0.05, emission_strength=0.02, environment_tint="#ffffff", environment_tint2="#c9ced8", shatter=0, ambient=0),
     dict(id="&cryo", display_name="CRYO", description="Frozen crystal under pale arctic light.", unlock_level=4,
-         background_top="#060b12", background_bottom="#0d1a28", accent="#9fe4ff", accent2="#e8f7ff", highlight="#ffffff",
-         glass=0.7, gloss=0.8, edge_glow=0.9, inner_glow=0.4, frost=0.85, shatter=2, ambient=4, particle_gravity=600.0),
-    dict(id="&inferno", display_name="INFERNO", description="Molten blocks that break into embers.", unlock_level=6,
-         background_top="#0c0605", background_bottom="#1c0b07", accent="#ff8f3a", accent2="#ff3d3d", highlight="#fff1d6",
-         glass=0.45, gloss=0.4, edge_glow=1.3, inner_glow=0.9, shatter=5, ambient=3, particle_gravity=-120.0),
-    dict(id="&matrix", display_name="MATRIX", description="Emerald signal on absolute black.", unlock_level=8,
+         background_top="#050a11", background_bottom="#0c1826", accent="#9fe4ff", accent2="#e8f7ff", highlight="#ffffff",
+         glass_opacity=0.7, glass_depth=0.6, fresnel_strength=1.0, specular_strength=0.85, iridescence_strength=0.15,
+         emission_strength=0.1, frost_amount=0.75, environment_tint="#cfefff", environment_tint2="#9fc8ff",
+         shatter=2, ambient=4, particle_gravity=600.0),
+    dict(id="&inferno", display_name="INFERNO", description="Molten glass that breaks into embers.", unlock_level=6,
+         background_top="#0b0504", background_bottom="#1a0a06", accent="#ff8f3a", accent2="#ff3d3d", highlight="#fff1d6",
+         glass_opacity=0.84, glass_depth=0.55, fresnel_strength=0.7, specular_strength=0.6, specular_softness=0.75,
+         iridescence_strength=0.05, emission_strength=0.45, environment_tint="#ffb070", environment_tint2="#ff5a3a",
+         shatter=5, ambient=3, particle_gravity=-120.0),
+    dict(id="&matrix", display_name="MATRIX", description="Emerald signal glass on absolute black.", unlock_level=8,
          background_top="#020403", background_bottom="#04100a", accent="#39ff88", accent2="#9dffb8", highlight="#e6fff0",
-         glass=0.35, gloss=0.3, edge_glow=1.2, inner_glow=0.6, shatter=1, ambient=6, particle_gravity=500.0, corner_radius=0.06),
-    dict(id="&sakura", display_name="SAKURA", description="Soft petals drifting through lavender dusk.", unlock_level=10,
-         background_top="#0d0810", background_bottom="#1d1222", accent="#ffb7d5", accent2="#d9a7ff", highlight="#fff3f8",
-         glass=0.7, gloss=0.55, edge_glow=0.8, inner_glow=0.6, shatter=6, ambient=5, particle_gravity=180.0, corner_radius=0.3),
-    dict(id="&cosmos", display_name="COSMOS", description="Galaxy glass scattered across deep space.", unlock_level=13,
-         background_top="#05040c", background_bottom="#100b26", accent="#8a6bff", accent2="#ff6bd6", highlight="#f2edff",
-         glass=0.75, gloss=0.6, edge_glow=1.1, inner_glow=0.7, shatter=7, ambient=2, particle_gravity=60.0),
-    dict(id="&chromium", display_name="CHROMIUM", description="Brushed metal, machined to the micron.", unlock_level=16,
-         background_top="#07080a", background_bottom="#14171c", accent="#d4dce8", accent2="#77e8ff", highlight="#ffffff",
-         glass=0.2, gloss=0.9, edge_glow=0.5, inner_glow=0.15, metallic=1.0, shatter=4, ambient=0, corner_radius=0.1),
+         glass_opacity=0.8, bevel_width=0.12, glass_depth=0.6, fresnel_strength=0.7, specular_strength=0.55, specular_softness=0.3,
+         iridescence_strength=0.0, emission_strength=0.3, environment_tint="#7dffb0", environment_tint2="#2bb673",
+         shatter=1, ambient=6, particle_gravity=500.0, corner_radius=0.06),
+    dict(id="&sakura", display_name="SAKURA", description="Pearlescent glass in lavender dusk.", unlock_level=10,
+         background_top="#0c070f", background_bottom="#1b1120", accent="#ffb7d5", accent2="#d9a7ff", highlight="#fff3f8",
+         glass_opacity=0.74, glass_depth=0.5, fresnel_strength=0.9, specular_strength=0.7, specular_softness=0.7,
+         iridescence_strength=0.45, emission_strength=0.14, environment_tint="#ffd1e8", environment_tint2="#d9b8ff",
+         shatter=6, ambient=5, particle_gravity=180.0, corner_radius=0.26),
+    dict(id="&cosmos", display_name="COSMOS", description="Galaxy-infused crystal adrift in deep space.", unlock_level=13,
+         background_top="#05040c", background_bottom="#0f0a24", accent="#8a6bff", accent2="#ff6bd6", highlight="#f2edff",
+         glass_opacity=0.78, glass_depth=0.8, fresnel_strength=0.9, specular_strength=0.75, iridescence_strength=0.55,
+         emission_strength=0.2, frost_amount=0.2, environment_tint="#8a6bff", environment_tint2="#ff8fe0",
+         shatter=7, ambient=2, particle_gravity=60.0),
+    dict(id="&chromium", display_name="CHROMIUM", description="Liquid chrome, machined to the micron.", unlock_level=16,
+         background_top="#06070a", background_bottom="#13161b", accent="#d4dce8", accent2="#77e8ff", highlight="#ffffff",
+         glass_opacity=0.97, bevel_width=0.2, glass_depth=0.3, fresnel_strength=1.2, specular_strength=1.1, specular_softness=0.3,
+         iridescence_strength=0.1, emission_strength=0.0, metallic=1.0, environment_tint="#e8eef7", environment_tint2="#9fb0c8",
+         shatter=4, ambient=0, corner_radius=0.1),
 ]
 
 def main():

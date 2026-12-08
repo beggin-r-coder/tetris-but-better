@@ -160,9 +160,12 @@ func _draw() -> void:
 		var r: Rect2 = b["rect"]
 		var pressed: bool = b["pressed"]
 		var primary: bool = b["id"] in ["hard", "cw"]
-		var bg := Color(accent, 0.2) if pressed else Color(0.07, 0.08, 0.11, 0.78)
-		var border := accent if pressed else (Color(accent, 0.45) if primary else Color(1, 1, 1, 0.12))
-		var sb := UIKit.stylebox(bg, border, 22, 2, Color(accent, 0.35) if pressed else Color.TRANSPARENT, 12 if pressed else 0)
+		# Glass keys: shared cached nine-patches; a pressed key compresses to
+		# 96%, brightens internally and its sheen slides down.
+		var tint := ThemeManager.SURFACE.lerp(accent, 0.24 if pressed else (0.07 if primary else 0.0))
+		var sb := UIKit.glass_box(tint, 22, 0.9 if pressed else 0.8, 1.6 if pressed else (1.2 if primary else 0.9), pressed, 0, 0)
+		if pressed:
+			r = Rect2(r.get_center() - r.size * 0.48, r.size * 0.96)
 		draw_style_box(sb, r)
 		var icon_size := minf(r.size.x, r.size.y) * 0.42
 		var tex := Icons.get_icon(b["icon"], 96)

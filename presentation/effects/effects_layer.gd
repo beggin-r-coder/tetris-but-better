@@ -4,7 +4,10 @@ extends Node2D
 ## emitted as one triangle array per frame (a single draw call). Purely
 ## cosmetic: nothing here can affect the simulation.
 
-enum Shape { TRI, SQUARE, DIAMOND, DOT, SPARK, PETAL, STAR }
+enum Shape { TRI, SQUARE, DIAMOND, DOT, SPARK, PETAL, STAR, SHARD }
+
+## Irregular glass-shard outlines (Shape.SHARD picks one per particle).
+const SHARD_VARIANTS := 6
 
 const MAX_BY_QUALITY: PackedInt32Array = [140, 360, 640, 900]
 
@@ -31,15 +34,23 @@ var _drag := PackedFloat32Array()
 var _pts := PackedVector2Array()
 var _cols := PackedColorArray()
 var _idx := PackedInt32Array()
+# Glass shards render with normal blending (they are glass, not light).
+var _shard_item: Node2D
+var _spts := PackedVector2Array()
+var _scols := PackedColorArray()
+var _sidx := PackedInt32Array()
+var _variant := PackedByteArray()
 
 # Rings, beams and trails: small arrays of dictionaries (few at a time).
 var _rings: Array[Dictionary] = []
 var _beams: Array[Dictionary] = []
 var _trails: Array[Dictionary] = []
 var _time := 0.0
+var _was_busy := false
 var _rng := RandomNumberGenerator.new()
 
 static var _unit_shapes: Array = []
+static var _shard_shapes: Array = []
 
 
 func _ready() -> void:
@@ -47,6 +58,13 @@ func _ready() -> void:
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = mat
+	_shard_item = Node2D.new()
+	_shard_item.use_parent_material = false
+	_shard_item.show_behind_parent = true
+	var smat := CanvasItemMaterial.new()
+	smat.blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
+	_shard_item.material = smat
+	add_child(_shard_item)
 	_alloc(MAX_BY_QUALITY[MAX_BY_QUALITY.size() - 1])
 	if _unit_shapes.is_empty():
 		_build_unit_shapes()
@@ -83,11 +101,12 @@ func _alloc(n: int) -> void:
 	_shape.resize(n)
 	_grav.resize(n)
 	_drag.resize(n)
+	_variant.resize(n)
 
 
 func _build_unit_shapes() -> void:
 	# Unit polygons (fan-triangulated around index 0 where needed).
-	_unit_shapes.resize(7)
+	_unit_shapes.resize(8)
 	_unit_shapes[Shape.TRI] = PackedVector2Array([Vector2(0, -1), Vector2(0.9, 0.7), Vector2(-0.8, 0.6)])
 	_unit_shapes[Shape.SQUARE] = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)])
 	_unit_shapes[Shape.DIAMOND] = PackedVector2Array([Vector2(0, -1.6), Vector2(0.45, 0), Vector2(0, 1.6), Vector2(-0.45, 0)])
@@ -107,6 +126,20 @@ func _build_unit_shapes() -> void:
 		var r := 1.2 if i % 2 == 0 else 0.35
 		star.append(Vector2(cos(a), sin(a)) * r)
 	_unit_shapes[Shape.STAR] = star
+	# Angular glass fragments: convex 3-5 sided chips with a long axis.
+	var r := RandomNumberGenerator.new()
+	r.seed = 1337
+	_shard_shapes.clear()
+	for v in SHARD_VARIANTS:
+		var sides := 3 + v % 3
+		var poly := PackedVector2Array()
+		var a0 := r.randf() * TAU
+		for i in sides:
+			var a := a0 + TAU * (float(i) + r.randf_range(-0.25, 0.25)) / float(sides)
+			var rad := r.randf_range(0.6, 1.25)
+			poly.append(Vector2(cos(a) * rad * 1.35, sin(a) * rad * 0.8))
+		_shard_shapes.append(poly)
+	_unit_shapes[Shape.SHARD] = _shard_shapes[0]
 
 
 ## Spawns one particle. Returns false when the pool is full.
@@ -127,6 +160,7 @@ func emit(pos: Vector2, vel: Vector2, life: float, size: float, color: Color, sh
 	_shape[i] = shape
 	_grav[i] = gravity_px if grav < 0.0 else grav
 	_drag[i] = drag
+	_variant[i] = _rng.randi() % SHARD_VARIANTS
 	return true
 
 
@@ -160,7 +194,18 @@ func shatter_cell(center: Vector2, cell: float, color: Color, style: int, power:
 			ThemeDefinition.Shatter.STARS:
 				emit(center + off, dir * spd * 0.5, life * 1.5, cell * _rng.randf_range(0.06, 0.12), c.lerp(Color.WHITE, 0.4), Shape.STAR, 40.0, 1.4)
 			_:
-				emit(center + off, dir * spd, life, cell * _rng.randf_range(0.1, 0.2), c, Shape.TRI)
+				# Optical glass: angular shards that keep the crystal colour,
+				# tumble, decelerate and fade; fine dust follows.
+				var shard := color.lerp(Color.WHITE, _rng.randf_range(0.0, 0.25))
+				shard.a = _rng.randf_range(0.75, 0.95)
+				emit(center + off, dir * spd * 0.85 + Vector2(0, -70), life * 1.1, cell * _rng.randf_range(0.1, 0.22),
+					shard, Shape.SHARD, -1.0, 1.4, _rng.randf_range(-11.0, 11.0))
+	if style == ThemeDefinition.Shatter.GLASS and quality >= 1:
+		for k in int(round((3 + power * 2) * budget_scale)):
+			var dc := color.lerp(Color.WHITE, 0.6)
+			dc.a = 0.7
+			var dd := Vector2.from_angle(_rng.randf() * TAU)
+			emit(center, dd * _rng.randf_range(40, 200), _rng.randf_range(0.4, 0.8), cell * _rng.randf_range(0.02, 0.04), dc, Shape.DOT, 120.0, 2.2)
 	# A couple of bright sparks for every style.
 	if quality >= 1:
 		for k in 2:
@@ -187,6 +232,19 @@ func contact(points: PackedVector2Array, color: Color, cell: float) -> void:
 			emit(p, Vector2(vx, _rng.randf_range(-90, -20)), 0.28, cell * 0.05, c, Shape.DOT, 500.0, 2.0)
 
 
+## Crystal dust: a short, low puff along a contact line (hard-drop impact).
+func dust(center: Vector2, color: Color, cell: float, count: int) -> void:
+	if quality == 0:
+		return
+	var scale: float = [0.0, 0.6, 1.0, 1.3][quality]
+	for k in int(count * scale):
+		var c := color.lerp(Color.WHITE, 0.55)
+		c.a = 0.55
+		var vx := _rng.randf_range(-1.0, 1.0)
+		emit(center + Vector2(vx * cell * 1.2, 0), Vector2(vx * 160.0, _rng.randf_range(-110, -30)), _rng.randf_range(0.25, 0.45),
+			cell * _rng.randf_range(0.025, 0.05), c, Shape.DOT, 420.0, 2.4)
+
+
 func ring(center: Vector2, color: Color, radius: float, duration: float, width: float) -> void:
 	if _rings.size() > 12:
 		_rings.pop_front()
@@ -199,8 +257,10 @@ func beam(rect: Rect2, color: Color, duration: float, strength: float) -> void:
 
 
 ## Hard-drop motion trail: a column band per piece column.
-func trail(columns: Array[Rect2], color: Color, duration: float) -> void:
-	_trails.append({"rects": columns, "col": color, "t0": _time, "d": duration})
+func trail(columns: Array[Rect2], color: Color, duration: float, strength: float = 0.55) -> void:
+	if _trails.size() > 8:
+		_trails.pop_front()
+	_trails.append({"rects": columns, "col": color, "t0": _time, "d": duration, "s": strength})
 
 
 func _process(delta: float) -> void:
@@ -222,8 +282,10 @@ func _process(delta: float) -> void:
 	_rings = _rings.filter(func(r: Dictionary) -> bool: return _time - float(r["t0"]) < float(r["d"]))
 	_beams = _beams.filter(func(b: Dictionary) -> bool: return _time - float(b["t0"]) < float(b["d"]))
 	_trails = _trails.filter(func(t: Dictionary) -> bool: return _time - float(t["t0"]) < float(t["d"]))
-	if _count > 0 or not _rings.is_empty() or not _beams.is_empty() or not _trails.is_empty():
-		queue_redraw()
+	var busy := _count > 0 or not _rings.is_empty() or not _beams.is_empty() or not _trails.is_empty()
+	if busy or _was_busy:
+		queue_redraw()  # one extra frame clears the last particles
+	_was_busy = busy
 
 
 func _kill(i: int) -> void:
@@ -240,6 +302,7 @@ func _kill(i: int) -> void:
 		_shape[i] = _shape[last]
 		_grav[i] = _grav[last]
 		_drag[i] = _drag[last]
+		_variant[i] = _variant[last]
 	_count -= 1
 
 
@@ -251,7 +314,7 @@ func _draw() -> void:
 		for r in t["rects"]:
 			var rect: Rect2 = r
 			var top := Color(col.r, col.g, col.b, 0.0)
-			var bottom := Color(col.r, col.g, col.b, 0.55 * (1.0 - k))
+			var bottom := Color(col.r, col.g, col.b, float(t.get("s", 0.55)) * (1.0 - k))
 			var shrink := rect.size.x * 0.18 * k
 			var rr := Rect2(rect.position + Vector2(shrink, rect.size.y * k * 0.6), Vector2(rect.size.x - shrink * 2, rect.size.y * (1.0 - k * 0.6)))
 			draw_polygon(PackedVector2Array([rr.position, Vector2(rr.end.x, rr.position.y), rr.end, Vector2(rr.position.x, rr.end.y)]),
@@ -284,13 +347,21 @@ func _draw() -> void:
 		var col: Color = r["col"]
 		col.a *= (1.0 - k)
 		draw_arc(r["c"], float(r["r"]) * e, 0.0, TAU, 40, col, float(r["w"]) * (1.0 - k * 0.6), true)
-	# Particles: one triangle array.
+	# Particles: one additive triangle array plus one mix-blend array for
+	# glass shards (two draw calls total).
+	_spts.clear()
+	_scols.clear()
+	_sidx.clear()
 	if _count == 0:
+		_flush_shards()
 		return
 	_pts.clear()
 	_cols.clear()
 	_idx.clear()
 	for i in _count:
+		if _shape[i] == Shape.SHARD:
+			_append_shard(i)
+			continue
 		var shape: PackedVector2Array = _unit_shapes[_shape[i]]
 		var lk := _life[i] / _max_life[i]
 		var c := _color[i]
@@ -310,4 +381,38 @@ func _draw() -> void:
 			_idx.append(base)
 			_idx.append(base + t)
 			_idx.append(base + t + 1)
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _idx, _pts, _cols)
+	if not _idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _idx, _pts, _cols)
+	_flush_shards()
+
+
+func _append_shard(i: int) -> void:
+	var shape: PackedVector2Array = _shard_shapes[_variant[i]]
+	var lk := _life[i] / _max_life[i]
+	var c := _color[i]
+	c.a *= minf(1.0, lk * 2.2)
+	var s := _size[i] * (0.7 + 0.3 * lk)
+	var cs := cos(_rot[i])
+	var sn := sin(_rot[i])
+	var base := _spts.size()
+	var p0 := _pos[i]
+	# Facet shading: one vertex catches the light (it glints as the shard
+	# tumbles), one sits in deep absorption, the rest carry the body colour.
+	var hi := c.lerp(Color.WHITE, 0.6 + 0.3 * absf(sn))
+	var deep := Color(c.r * c.r * 0.6, c.g * c.g * 0.6, c.b * c.b * 0.6, c.a * 0.9)
+	_spts.append(p0)
+	_scols.append(c)
+	for k in shape.size():
+		var v: Vector2 = shape[k]
+		_spts.append(p0 + Vector2(v.x * cs - v.y * sn, v.x * sn + v.y * cs) * s)
+		_scols.append(hi if k == 0 else (deep if k == 2 else c))
+	for k in shape.size():
+		_sidx.append(base)
+		_sidx.append(base + 1 + k)
+		_sidx.append(base + 1 + (k + 1) % shape.size())
+
+
+func _flush_shards() -> void:
+	RenderingServer.canvas_item_clear(_shard_item.get_canvas_item())
+	if not _sidx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(_shard_item.get_canvas_item(), _sidx, _spts, _scols)

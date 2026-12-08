@@ -366,7 +366,7 @@ func _build_stats() -> Control:
 	var p: Dictionary = SaveManager.profile
 	var lt: Dictionary = p["lifetime"]
 	var lvl := SaveManager.player_level()
-	var head := UIKit.label("PLAYER LEVEL %d  ·  %s XP" % [lvl, _fmt(int(p["xp"]))], 24, ThemeManager.PRIMARY, UIKit.display_font(600, 3), HORIZONTAL_ALIGNMENT_CENTER)
+	var head := UIKit.label("PLAYER LEVEL %d  /  %s XP" % [lvl, _fmt(int(p["xp"]))], 24, ThemeManager.PRIMARY, UIKit.display_font(600, 3), HORIZONTAL_ALIGNMENT_CENTER)
 	content.add_child(head)
 	var card := PanelContainer.new()
 	card.theme_type_variation = "CardPanel"

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ThemeDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/themes/theme_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"optical"
+display_name = "OPTICAL"
+description = "Polished optical crystal under soft studio light."
+unlock_level = 0
+background_top = Color(0.0196, 0.0235, 0.0353, 1.0000)
+background_bottom = Color(0.0392, 0.0471, 0.0784, 1.0000)
+surface = Color(0.0667, 0.0784, 0.1137, 1.0000)
+accent = Color(0.4980, 0.8902, 0.9412, 1.0000)
+accent2 = Color(0.6627, 0.5451, 0.9804, 1.0000)
+highlight = Color(0.9451, 0.9569, 0.9725, 1.0000)
+grid = Color(0.106, 0.125, 0.169, 1)
+glass_opacity = 0.66
+bevel_width = 0.17
+glass_depth = 0.78
+fresnel_strength = 0.85
+specular_strength = 0.8
+specular_softness = 0.55
+iridescence_strength = 0.28
+emission_strength = 0.1
+shadow_strength = 0.45
+environment_tint = Color(0.5608, 0.8471, 1.0000, 1.0000)
+environment_tint2 = Color(0.7059, 0.6118, 1.0000, 1.0000)
+shatter = 0
+ambient = 1
+piece_colors = PackedColorArray(0.2235, 0.8039, 0.8784, 1.0000, 0.5686, 0.3961, 0.9098, 1.0000, 0.9059, 0.4745, 0.6824, 1.0000, 0.9098, 0.7137, 0.3647, 1.0000, 0.3216, 0.5216, 0.9294, 1.0000, 0.2627, 0.8118, 0.6314, 1.0000, 0.9098, 0.3647, 0.4706, 1.0000, 0.6235, 0.7059, 0.8471, 1.0000)

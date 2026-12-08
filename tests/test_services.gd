@@ -22,7 +22,8 @@ func test_profile_migration_sanitizes_types() -> void:
 	assert_eq(typeof(p["high_scores"]), TYPE_DICTIONARY, "wrong type replaced")
 	assert_eq(p["lifetime"]["games"], 3)
 	assert_eq(p["lifetime"]["score"], 900)
-	assert_true((p["unlocked_themes"] as Array).has("aurora"), "default theme always unlocked")
+	assert_true((p["unlocked_themes"] as Array).has("aurora"), "starter theme always unlocked")
+	assert_true((p["unlocked_themes"] as Array).has("optical"), "default theme always unlocked")
 	assert_false(p.has("unknown_key"))
 
 
@@ -124,7 +125,7 @@ func test_mode_and_theme_resources_load() -> void:
 		var cfg := load("res://resources/modes/%s.tres" % id) as GameModeConfig
 		assert_true(cfg != null, "mode %s" % id)
 		assert_eq(String(cfg.id), id)
-	for id in ["aurora", "obsidian", "cryo", "inferno", "matrix", "sakura", "cosmos", "chromium"]:
+	for id in ["optical", "aurora", "obsidian", "cryo", "inferno", "matrix", "sakura", "cosmos", "chromium"]:
 		var t := load("res://resources/themes/%s.tres" % id) as ThemeDefinition
 		assert_true(t != null, "theme %s" % id)
 		assert_eq(t.piece_colors.size(), 8)
@@ -163,3 +164,24 @@ func test_performance_governor_drops_only_after_sustained_overrun() -> void:
 			break
 	assert_true(frames_to_drop > 0, "sustained overrun drops quality")
 	assert_true(frames_to_drop >= 270, "needs two full windows, got %d" % frames_to_drop)
+
+
+func test_block_material_roles_share_one_shader() -> void:
+	var t := load("res://resources/themes/optical.tres") as ThemeDefinition
+	var locked := BlockAtlas.make_material(t, 2, BlockAtlas.Role.LOCKED)
+	var ghost := BlockAtlas.make_material(t, 2, BlockAtlas.Role.GHOST)
+	var dying := BlockAtlas.make_material(t, 2, BlockAtlas.Role.DYING)
+	assert_true(locked.shader == ghost.shader and ghost.shader == dying.shader, "one shared shader")
+	assert_true(bool(ghost.get_shader_parameter("ghost")), "ghost role")
+	assert_false(bool(locked.get_shader_parameter("ghost")))
+	assert_eq(float(dying.get_shader_parameter("clear_intensity")), 1.0, "dying role uses destruction mode")
+	assert_eq(float(locked.get_shader_parameter("glass_opacity")), t.glass_opacity)
+	var low := BlockAtlas.make_material(t, 0, BlockAtlas.Role.LOCKED)
+	assert_eq(float(low.get_shader_parameter("iridescence_strength")), 0.0, "low quality drops iridescence")
+
+
+func test_energize_encoding() -> void:
+	var c := BlockAtlas.energize(Color(0.2, 0.4, 0.6, 1.0), 0.5)
+	assert_eq(c.a, 1.5, "alpha above 1 carries energy")
+	assert_true(is_equal_approx(BlockAtlas.energize(Color(1, 1, 1, 0.4), 0.0).a, 0.4), "no energy keeps the fade")
+	assert_eq(BlockAtlas.energize(Color.WHITE, 9.0).a, 3.0, "energy clamped")

@@ -19,7 +19,7 @@ func _init() -> void:
 	var start := Time.get_ticks_msec()
 	for path in files:
 		var script: GDScript = load(path)
-		if script == null:
+		if script == null or not script.can_instantiate():
 			printerr("Could not load ", path)
 			failed += 1
 			continue

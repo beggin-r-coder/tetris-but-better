@@ -35,7 +35,7 @@ func apply_theme(t: ThemeDefinition, q: int) -> void:
 	_mat.set_shader_parameter("color_bottom", t.background_bottom)
 	_mat.set_shader_parameter("accent", t.accent)
 	_mat.set_shader_parameter("accent2", t.accent2)
-	_mat.set_shader_parameter("detail", 0.0 if q == 0 else 1.0)
+	_mat.set_shader_parameter("detail", [0.0, 1.0, 2.0, 2.0][clampi(q, 0, 3)])
 	_ambient = t.ambient
 	_accent = t.accent
 	_build_motes()
@@ -51,7 +51,7 @@ func _build_motes() -> void:
 	_motes.clear()
 	if _ambient == ThemeDefinition.Ambient.NONE or quality == 0 or size.x <= 0:
 		return
-	var count: int = [0, 14, 26, 40][quality]
+	var count: int = [0, 10, 18, 28][clampi(quality, 0, 3)]
 	for i in count:
 		_motes.append(_new_mote(true))
 
@@ -108,7 +108,7 @@ func _draw() -> void:
 				c = Color(0.9, 0.97, 1.0)
 			ThemeDefinition.Ambient.PETALS:
 				c = Color(1.0, 0.75, 0.86)
-		c.a = 0.12 + 0.28 * tw
+		c.a = 0.06 + 0.16 * tw  # dust is felt more than seen
 		var p: Vector2 = m["p"]
 		var s: float = m["s"]
 		if _ambient == ThemeDefinition.Ambient.CODE:

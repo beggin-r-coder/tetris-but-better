@@ -51,7 +51,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	var bg := UIKit.stylebox(Color(0.06, 0.07, 0.1, 0.75), Color(1, 1, 1, 0.08), 18, 2)
+	var bg := UIKit.glass_box(ThemeManager.SURFACE, 18, 0.72, 0.7, false, 0, 0)
 	draw_style_box(bg, r)
 	if title != "":
 		draw_string(UIKit.body_font("bold", 3), Vector2(0, 26), title, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, ThemeManager.TEXT_SECONDARY)

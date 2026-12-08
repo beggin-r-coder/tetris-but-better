@@ -436,7 +436,7 @@ func _build_ui() -> void:
 	touch_pad = TouchPad.new()
 	add_child(touch_pad)
 	# Keyboard legend, shown in the landscape layout on non-touch screens.
-	_keys_label = UIKit.caption("ARROWS  move · soft drop\nUP / X  rotate    Z  counter\nSPACE  hard drop\nC  hold    ESC  pause", 18)
+	_keys_label = UIKit.caption("ARROWS  move / drop\nUP, X  rotate   Z  ccw\nSPACE  hard drop\nC  hold   ESC  pause", 18)
 	_keys_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_keys_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_keys_label.add_theme_constant_override("line_spacing", 6)
@@ -635,6 +635,7 @@ func _layout_landscape(vp: Vector2, safe: Dictionary) -> void:
 	_keys_label.visible = not touch
 	_keys_label.position = Vector2(lx, by + side - 120)
 	_keys_label.size = Vector2(lw, 120)
+	_keys_label.add_theme_font_size_override("font_size", 18 if lw >= 260.0 else 16)
 	# Right column.
 	touch_pad.visible = pad
 	var pad_h := touch_pad.preferred_height(rw) if pad else 0.0
@@ -743,8 +744,7 @@ func _overlay_panel(title: String) -> Array:
 	root.add_child(dim)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(minf(560.0, get_viewport_rect().size.x - 48.0), 0)
-	var sb := UIKit.stylebox(Color(0.06, 0.07, 0.1, 0.96), Color(ThemeManager.accent(), 0.35), 28, 2, Color(ThemeManager.accent(), 0.12), 24)
-	sb.set_content_margin_all(34)
+	var sb := UIKit.glass_box(ThemeManager.SURFACE, 28, 0.95, 1.1, false, 34, 34)
 	panel.add_theme_stylebox_override("panel", sb)
 	root.add_child(panel)
 	var v := VBoxContainer.new()

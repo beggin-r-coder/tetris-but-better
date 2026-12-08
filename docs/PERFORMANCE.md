@@ -51,7 +51,15 @@ rendering number is claimed.
 ## Design choices made for mobile
 
 - One draw call per layer: blocks are batched quads in one canvas item per
-  layer, and all particles go into one `canvas_item_add_triangle_array`.
+  layer. Particles go into one `canvas_item_add_triangle_array`, and glass
+  shards into a second.
+- One block `Shader` shared by every layer. Materials are created on
+  theme or quality change, never per frame. Per-cell animation state goes in
+  vertex colours, so it never breaks batching.
+- The glass shader has no texture lookups beyond the glyph atlas. Its only
+  loop is the Voronoi crack (3×3, twice), and that runs only for clearing
+  cells on MEDIUM and up. Softbox, bands and iridescence are off on LOW. The
+  fragment cost of the glass shader on mobile GPUs **has not been measured**.
 - Pooled particles and SFX players. No node creation during play.
 - A fixed particle budget per quality preset (LOW, MEDIUM, HIGH, ULTRA).
   Battery saver forces LOW and 30 FPS.

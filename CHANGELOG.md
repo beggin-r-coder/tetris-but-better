@@ -15,6 +15,38 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 - Landscape layout for wide web and desktop windows (gameplay, home, menus,
   overlays), switching live when the window is resized.
 
+### Changed: optical glass visual overhaul
+- New default theme OPTICAL with a 7-crystal palette (aquamarine, amethyst,
+  rose quartz, amber, sapphire, emerald, ruby). The arena and UI colour tokens
+  were redesigned to match.
+- Block shader rewritten as SDF optical glass:
+  - body, optical depth, bevel highlights, Fresnel and softbox specular;
+  - iridescence, contact shadow and controlled emission;
+  - light piping and internal caustics.
+  It uses one shared shader with per-layer roles (locked, active, ghost,
+  dying, preview), and theme parameters are mapped to uniforms.
+- Motion and events:
+  - hard-drop streak, compression, ripple and dust;
+  - soft-drop trail;
+  - rotation compression; the active piece's highlights follow its rotation;
+  - holographic ghost with corner brackets and a contact indicator;
+  - staged line clear (sweep, fracture, glass shards) with tiers up to
+    perfect clear;
+  - landing dust after gravity shifts.
+- Arena: machined two-tone frame, quieter grid, inset shadow, floor light,
+  and a light wave along the next gravity edge.
+- Background: soft studio lighting instead of the neon grid and sweeps.
+- UI: procedural glass buttons and panels; press feedback scales to 96 %,
+  brightens and shifts the highlight.
+- Main-menu sculpture: glass-shaded cubes that split apart and reassemble.
+  They cast a shadow, and a drag spins them.
+- Dev-only material playground (`scenes/dev/`, not exported).
+- docs/VISUALS.md describes the whole system.
+
+### Fixed (tests)
+- The test runner now counts a test file that fails to compile as a failure.
+  Before, it was skipped silently.
+
 ### Fixed
 - The Android back button no longer quits the app mid-game. It pauses or
   resumes in game and navigates back in menus.

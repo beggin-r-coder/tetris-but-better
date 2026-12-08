@@ -62,6 +62,74 @@ static func stylebox(bg: Color, border: Color = Color.TRANSPARENT, radius: int =
 	return sb
 
 
+## Procedural glass nine-patch: a translucent tinted body with a vertical
+## light gradient, a soft sheen across the upper half and a rim lit from the
+## upper left (bright) fading to the lower right. `pressed` brightens the body
+## and moves the sheen downwards, as if the pane tilted under the finger.
+## Cached by parameters so every button shares the same textures.
+static var _glass_cache: Dictionary = {}
+
+
+static func glass_box(tint: Color, radius: int = 36, opacity: float = 0.8, rim: float = 1.0,
+		pressed: bool = false, margin_h: int = 26, margin_v: int = 14) -> StyleBoxTexture:
+	var key := "%s|%d|%.2f|%.2f|%s" % [tint.to_html(), radius, opacity, rim, pressed]
+	var tex: Texture2D = _glass_cache.get(key)
+	if tex == null:
+		tex = _glass_texture(tint, radius, opacity, rim, pressed)
+		_glass_cache[key] = tex
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	var m := float(radius + 3)
+	sb.texture_margin_left = m
+	sb.texture_margin_right = m
+	sb.texture_margin_top = m
+	sb.texture_margin_bottom = m
+	sb.content_margin_left = margin_h
+	sb.content_margin_right = margin_h
+	sb.content_margin_top = margin_v
+	sb.content_margin_bottom = margin_v
+	return sb
+
+
+static func _glass_texture(tint: Color, radius: int, opacity: float, rim: float, pressed: bool) -> Texture2D:
+	var r := float(radius)
+	var n := radius * 2 + 10
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var half := float(n) * 0.5 - 2.0
+	var light := Vector2(-0.55, -0.83).normalized()
+	var sheen_y := 0.62 if pressed else 0.3
+	for y in n:
+		for x in n:
+			var p := Vector2(x + 0.5, y + 0.5) - Vector2(n, n) * 0.5
+			var q := p.abs() - Vector2(half, half) + Vector2(r, r)
+			var d := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - r
+			var cov := clampf(0.5 - d, 0.0, 1.0)
+			if cov <= 0.0:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			var v := (p.y / half) * 0.5 + 0.5           # 0 top .. 1 bottom
+			var body := tint.lerp(Color.WHITE, 0.06 + 0.06 * (1.0 - v))
+			body = body.darkened(0.25 * v)
+			var a := opacity * (0.92 + 0.08 * (1.0 - v))
+			if pressed:
+				body = body.lightened(0.08)
+				a = minf(1.0, a + 0.06)
+			# Sheen: a soft horizontal band of reflected softbox light.
+			var sheen := exp(-pow((v - sheen_y) * 4.2, 2.0)) * 0.07
+			body = body.lerp(Color.WHITE, sheen)
+			# Rim: 2px polished edge, lit from the upper left.
+			var rim_w := 1.0 - smoothstep(0.0, 2.2, -d)
+			var nrm := p.normalized() if p.length() > 0.001 else Vector2.ZERO
+			var lit := clampf(nrm.dot(light) * 0.5 + 0.5, 0.0, 1.0)
+			var rim_a := rim * rim_w * (0.1 + 0.42 * pow(lit, 1.8))
+			var col := body.lerp(Color(0.9, 0.96, 1.0), clampf(rim_a * 1.4, 0.0, 1.0))
+			# Inner shadow just inside the lower-right rim.
+			var inner := (1.0 - smoothstep(2.0, 7.0, -d)) * (1.0 - lit) * 0.25
+			col = col.darkened(inner)
+			img.set_pixel(x, y, Color(col.r, col.g, col.b, clampf(a + rim_a, 0.0, 1.0) * cov))
+	return ImageTexture.create_from_image(img)
+
+
 static func get_theme() -> Theme:
 	if _theme != null:
 		return _theme
@@ -72,16 +140,16 @@ static func get_theme() -> Theme:
 	# Labels
 	t.set_color("font_color", "Label", ThemeManager.HIGHLIGHT)
 	# Buttons (secondary style by default: dark glass pill)
-	var normal := stylebox(Color(0.07, 0.08, 0.11, 0.82), Color(1, 1, 1, 0.13), 999, 2)
-	var hover := stylebox(Color(0.09, 0.1, 0.14, 0.9), Color(accent, 0.55), 999, 2)
-	var pressed := stylebox(Color(accent, 0.16), accent, 999, 2)
-	var disabled := stylebox(Color(0.06, 0.065, 0.085, 0.6), Color(1, 1, 1, 0.05), 999, 2)
+	var surface := ThemeManager.SURFACE
+	var normal := glass_box(surface, 36, 0.82, 1.0)
+	var hover := glass_box(surface.lerp(accent, 0.08), 36, 0.88, 1.25)
+	var pressed := glass_box(surface.lerp(accent, 0.2), 36, 0.9, 1.4, true)
+	var disabled := glass_box(surface, 36, 0.5, 0.35)
 	var focus := stylebox(Color.TRANSPARENT, Color(accent, 0.8), 999, 2)
-	for st in [normal, hover, pressed, disabled, focus]:
-		(st as StyleBoxFlat).content_margin_left = 26
-		(st as StyleBoxFlat).content_margin_right = 26
-		(st as StyleBoxFlat).content_margin_top = 14
-		(st as StyleBoxFlat).content_margin_bottom = 14
+	focus.content_margin_left = 26
+	focus.content_margin_right = 26
+	focus.content_margin_top = 14
+	focus.content_margin_bottom = 14
 	t.set_stylebox("normal", "Button", normal)
 	t.set_stylebox("hover", "Button", hover)
 	t.set_stylebox("pressed", "Button", pressed)
@@ -103,12 +171,10 @@ static func get_theme() -> Theme:
 	t.set_constant("icon_max_width", "Button", 34)
 	# Primary button variation
 	t.set_type_variation("PrimaryButton", "Button")
-	var p_normal := stylebox(accent, Color(accent.lightened(0.3), 0.9), 999, 0, Color(accent, 0.35), 14)
-	var p_hover := stylebox(accent.lightened(0.12), Color.WHITE, 999, 0, Color(accent, 0.5), 18)
-	var p_pressed := stylebox(accent.darkened(0.15), Color.WHITE, 999, 0, Color(accent, 0.3), 8)
-	for st in [p_normal, p_hover, p_pressed]:
-		(st as StyleBoxFlat).content_margin_top = 18
-		(st as StyleBoxFlat).content_margin_bottom = 18
+	# Primary: cyan optical glass, lit from within.
+	var p_normal := glass_box(accent.darkened(0.05), 36, 0.94, 1.5, false, 26, 18)
+	var p_hover := glass_box(accent.lightened(0.08), 36, 0.97, 1.7, false, 26, 18)
+	var p_pressed := glass_box(accent.lightened(0.16), 36, 1.0, 1.8, true, 26, 18)
 	t.set_stylebox("normal", "PrimaryButton", p_normal)
 	t.set_stylebox("hover", "PrimaryButton", p_hover)
 	t.set_stylebox("pressed", "PrimaryButton", p_pressed)
@@ -125,10 +191,8 @@ static func get_theme() -> Theme:
 	t.set_font_size("font_size", "PrimaryButton", 32)
 	# Square icon buttons
 	t.set_type_variation("IconButton", "Button")
-	var i_normal := stylebox(Color(0.07, 0.08, 0.11, 0.82), Color(1, 1, 1, 0.13), 16, 2)
-	var i_pressed := stylebox(Color(accent, 0.16), accent, 16, 2)
-	for st in [i_normal, i_pressed]:
-		(st as StyleBoxFlat).set_content_margin_all(12)
+	var i_normal := glass_box(surface, 18, 0.82, 1.0, false, 12, 12)
+	var i_pressed := glass_box(surface.lerp(accent, 0.22), 18, 0.92, 1.4, true, 12, 12)
 	t.set_stylebox("normal", "IconButton", i_normal)
 	t.set_stylebox("hover", "IconButton", i_normal)
 	t.set_stylebox("pressed", "IconButton", i_pressed)
@@ -140,9 +204,9 @@ static func get_theme() -> Theme:
 	for s in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		t.set_stylebox(s, "FlatButton", flat)
 	# Panels
-	t.set_stylebox("panel", "PanelContainer", stylebox(Color(0.067, 0.075, 0.105, 0.92), Color(1, 1, 1, 0.08), 26, 2))
+	t.set_stylebox("panel", "PanelContainer", glass_box(ThemeManager.SURFACE, 26, 0.9, 0.8, false, 18, 10))
 	t.set_type_variation("CardPanel", "PanelContainer")
-	t.set_stylebox("panel", "CardPanel", stylebox(Color(0.07, 0.08, 0.11, 0.78), Color(1, 1, 1, 0.08), 22, 2))
+	t.set_stylebox("panel", "CardPanel", glass_box(ThemeManager.SURFACE, 22, 0.78, 0.8, false, 18, 10))
 	# Sliders
 	var slider_bg := stylebox(Color(1, 1, 1, 0.1), Color.TRANSPARENT, 99)
 	slider_bg.content_margin_top = 4
@@ -257,10 +321,15 @@ static func icon_button(icon_name: String, size: float = 72.0, tooltip: String =
 static func _press_feedback(c: Control) -> void:
 	if bool(SettingsManager.get_value(&"reduced_motion")):
 		return
+	# Compress to 96%, brighten internally, then spring back.
 	c.pivot_offset = c.size * 0.5
 	var tw := c.create_tween()
+	tw.set_parallel(true)
 	tw.tween_property(c, "scale", Vector2(0.96, 0.96), 0.05)
-	tw.tween_property(c, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "self_modulate", Color(1.12, 1.14, 1.18), 0.05)
+	tw.chain().set_parallel(true)
+	tw.tween_property(c, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "self_modulate", Color.WHITE, 0.2)
 
 
 static func spacer(h: float) -> Control:

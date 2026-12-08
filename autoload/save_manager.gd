@@ -29,7 +29,7 @@ static func default_profile() -> Dictionary:
 			"cascade_lines": 0, "quads": 0,
 		},
 		"achievements": {},
-		"unlocked_themes": ["aurora"],
+		"unlocked_themes": ["optical", "aurora"],
 		"daily": {},
 		"tutorial": {"seen_controls": false, "seen_gravity": false},
 	}
@@ -65,8 +65,9 @@ static func migrate(data: Variant) -> Dictionary:
 						base["lifetime"][lk] = maxi(0, int(d[key][lk]))
 			else:
 				base[key] = d[key]
-	if not (base["unlocked_themes"] as Array).has("aurora"):
-		(base["unlocked_themes"] as Array).append("aurora")
+	for default_theme in ["optical", "aurora"]:
+		if not (base["unlocked_themes"] as Array).has(default_theme):
+			(base["unlocked_themes"] as Array).append(default_theme)
 	base["version"] = SCHEMA_VERSION
 	return base
 
