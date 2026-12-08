@@ -4,7 +4,7 @@ extends Node
 
 signal theme_changed(theme: ThemeDefinition)
 
-const THEME_IDS: PackedStringArray = ["optical", "aurora", "obsidian", "cryo", "inferno", "matrix", "sakura", "cosmos", "chromium"]
+const THEME_IDS: PackedStringArray = ["aurora", "obsidian", "cryo", "inferno", "matrix", "sakura", "cosmos", "chromium"]
 ## Okabe-Ito derived palette: distinguishable for the common colour vision
 ## deficiencies. Paired with per-slot glyphs drawn on blocks.
 const COLORBLIND_PALETTE: PackedColorArray = [
@@ -13,15 +13,13 @@ const COLORBLIND_PALETTE: PackedColorArray = [
 ]
 
 # Design tokens (spec defaults); themes may override accent colours.
-const BACKGROUND := Color("050609")
-const SURFACE := Color("11141d")
-const ARENA := Color("0b0d13")
-const GRID := Color("1b202b")
+const BACKGROUND := Color("08090d")
+const SURFACE := Color("11131b")
 const SURFACE_ELEVATED := Color("181b25")
 const PRIMARY := Color("77e8ff")
 const SECONDARY := Color("a78bfa")
-const HIGHLIGHT := Color("f1f4f8")
-const TEXT_SECONDARY := Color("858c9c")
+const HIGHLIGHT := Color("eafbff")
+const TEXT_SECONDARY := Color("9298aa")
 const WARNING := Color("ffb45c")
 const DANGER := Color("ff5470")
 const MAGENTA := Color("ff3da5")

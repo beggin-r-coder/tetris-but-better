@@ -29,7 +29,7 @@ const DEFAULTS := {
 	"screen_shake": 0.5,
 	"high_contrast": false,
 	"colorblind": "off",  # off | deuteranopia | protanopia | tritanopia
-	"theme": "optical",
+	"theme": "aurora",
 	"show_intro": true,
 	"zen_gravity": true,
 	"debug_overlay": false,

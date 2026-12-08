@@ -69,64 +69,26 @@ static func _glyph(kind: int, p: Vector2) -> float:
 	return clampf(0.5 - d * 40.0, 0.0, 1.0)
 
 
-## Per-layer material roles. All share one Shader resource; each layer owns a
-## ShaderMaterial so layer-wide state (active highlight, impact, destruction)
-## is a uniform, while per-cell state rides in the vertex colour.
-enum Role { LOCKED, ACTIVE, GHOST, DYING, PREVIEW }
-
-const SHADER := preload("res://assets/shaders/block.gdshader")
-
-
-## Builds a block material for a theme, quality preset and layer role.
-static func make_material(theme: ThemeDefinition, quality: int, ghost_or_role: Variant = false) -> ShaderMaterial:
-	var role := Role.LOCKED
-	if ghost_or_role is bool:
-		role = Role.GHOST if ghost_or_role else Role.LOCKED
-	else:
-		role = int(ghost_or_role)
+## Builds a block material for a theme and quality preset.
+static func make_material(theme: ThemeDefinition, quality: int, ghost: bool = false) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
-	mat.shader = SHADER
+	mat.shader = preload("res://assets/shaders/block.gdshader")
 	apply_theme(mat, theme, quality)
-	mat.set_shader_parameter("ghost", role == Role.GHOST)
-	mat.set_shader_parameter("clear_intensity", 1.0 if role == Role.DYING else 0.0)
-	mat.set_shader_parameter("active_piece_intensity", 1.0 if role == Role.ACTIVE else 0.0)
+	mat.set_shader_parameter("ghost", ghost)
 	return mat
 
 
-## Encodes per-cell internal illumination into the vertex colour alpha
-## (see block.gdshader): alpha > 1 means "fully opaque plus energy".
-static func energize(c: Color, energy: float) -> Color:
-	if energy > 0.0:
-		c.a = 1.0 + clampf(energy, 0.0, 2.0)
-	return c
-
-
 static func apply_theme(mat: ShaderMaterial, theme: ThemeDefinition, quality: int) -> void:
-	# Autoload looked up dynamically so this also works in headless test runs.
-	var tm := _theme_manager()
-	var hc: bool = tm != null and bool(tm.call("high_contrast"))
-	var q := clampi(quality, 0, 3)
-	mat.set_shader_parameter("glass_opacity", minf(1.0, theme.glass_opacity + (0.14 if hc else 0.0)))
-	mat.set_shader_parameter("bevel_width", theme.bevel_width)
-	mat.set_shader_parameter("corner_radius", theme.corner_radius)
-	mat.set_shader_parameter("glass_depth", theme.glass_depth * (0.75 if hc else 1.0))
-	mat.set_shader_parameter("fresnel_strength", theme.fresnel_strength * (1.25 if hc else 1.0))
-	mat.set_shader_parameter("specular_strength", theme.specular_strength * (0.85 if q == 0 else 1.0))
-	mat.set_shader_parameter("specular_softness", theme.specular_softness)
-	# Low quality drops iridescence; medium keeps it subtle.
-	mat.set_shader_parameter("iridescence_strength", [0.0, 0.7, 1.0, 1.15][q] * theme.iridescence_strength)
-	mat.set_shader_parameter("emission_strength", theme.emission_strength)
-	mat.set_shader_parameter("frost_amount", theme.frost_amount)
+	var hc := ThemeManager.high_contrast() if Engine.get_main_loop() != null else false
+	mat.set_shader_parameter("glass", theme.glass * (0.6 if hc else 1.0))
+	mat.set_shader_parameter("gloss", theme.gloss)
+	mat.set_shader_parameter("edge_glow", theme.edge_glow * (1.4 if hc else 1.0))
+	mat.set_shader_parameter("inner_glow", theme.inner_glow)
 	mat.set_shader_parameter("metallic", theme.metallic)
-	mat.set_shader_parameter("shadow_strength", theme.shadow_strength * (0.7 if q == 0 else 1.0))
-	mat.set_shader_parameter("environment_tint", theme.environment_tint)
-	mat.set_shader_parameter("environment_tint2", theme.environment_tint2)
+	mat.set_shader_parameter("frost", theme.frost)
+	mat.set_shader_parameter("radius", theme.corner_radius)
 	mat.set_shader_parameter("pad", PAD)
 	mat.set_shader_parameter("tiles", float(TILES))
-	mat.set_shader_parameter("quality", float(q))
-	mat.set_shader_parameter("glyph_strength", 1.0 if tm != null and bool(tm.call("colorblind_active")) else 0.0)
-
-
-static func _theme_manager() -> Node:
-	var tree := Engine.get_main_loop() as SceneTree
-	return tree.root.get_node_or_null("ThemeManager") if tree != null else null
+	mat.set_shader_parameter("quality", float(quality))
+	mat.set_shader_parameter("halo_strength", 0.12 if quality == 0 else 0.35)
+	mat.set_shader_parameter("glyph_strength", 1.0 if ThemeManager.colorblind_active() else 0.0)

@@ -103,8 +103,7 @@ transition table).
   colorblind glyphs) through `block.gdshader`. The vertex color travels in a
   varying because fragment `COLOR` is already multiplied by the texture. The
   block material lives on dedicated child controls so it never affects panel
-  backgrounds. Roles, encoding and tuning are described in
-  [VISUALS.md](VISUALS.md).
+  backgrounds.
 - `EffectsLayer`: pooled particles drawn with a single
   `canvas_item_add_triangle_array` call. The particle budget scales with the
   quality preset.

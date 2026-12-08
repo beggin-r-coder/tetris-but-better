@@ -54,7 +54,7 @@ xvfb-run -a -s "-screen 0 720x1280x24" godot --path . --rendering-driver opengl3
 
 Options:
 
-- `--scene=gameplay|menu|res://path/to/scene.tscn`
+- `--scene=gameplay|menu`
 - `--screen=home|modes|themes|stats|settings`
 - `--autoplay`, `--drop_rate=X`, `--shift_at=N`, `--topout_at=N`
 - `--ui=pause`, `--ui_frame=N`
@@ -67,20 +67,6 @@ Screens checked this way during development: gameplay mid-game and through a
 whole gravity shift (rotation, settle, cascade), pause overlay, game over and
 results (with a new best and achievement toasts), home, modes, themes, stats,
 settings, the 20:9 layout, gesture mode, the INFERNO theme, colorblind glyphs.
-
-Glass overhaul (2026-12-08), checked under Xvfb (llvmpipe) and in headless
-Chromium (SwiftShader):
-
-- OPTICAL gameplay in portrait and landscape;
-- a hard drop on LOW quality (streak, ring, internal brightening);
-- a line clear frame by frame (sweep, then white fracture, then shards);
-- the ghost hologram;
-- the main menu with glass buttons;
-- the hero sculpture assembled and split apart;
-- the material playground (`--scene=res://scenes/dev/material_playground.tscn`).
-
-These are software renderers. Colour and alpha are representative, but speed
-is not, and no device GPU has rendered this yet.
 
 ## Not verified
 
