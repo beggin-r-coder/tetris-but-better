@@ -15,9 +15,14 @@ Run workflow):
 
 ### One-time setup (repository owner)
 
-1. **Enable Pages:** Settings → Pages → *Build and deployment* → Source:
-   **GitHub Actions**. Without this the deploy step fails. The APK is
-   still published, because that step runs first.
+1. **Point Pages at the game.** Settings → Pages → *Build and deployment*.
+   Use either option:
+   - Source **Deploy from a branch** → Branch **`gh-pages`**, folder
+     **`/ (root)`**. The workflow pushes the web build to that branch.
+   - Source **GitHub Actions**.
+
+   If Pages points at the code branch instead, GitHub renders the README as a
+   documentation site, not the game.
 2. **Optional, recommended: a stable signing key.** Without one, each CI run
    signs with a new throwaway key. Android then refuses to install a new build
    over the old one, so you have to uninstall first. To fix that, create a key
