@@ -30,9 +30,22 @@ survive becomes a wall, and the gap you left becomes a floor.
 | Monetization | Mock interface and frequency-cap policy only. No SDK, no ads or purchase UI in the game |
 | Runtime quality governor (auto preset) | Done, unit tested |
 | Debug overlay (debug builds only, F3) | Done |
-| Android export | **Not built.** No Android SDK or export templates were available in the dev environment |
+| Android APK | Builds and signs (arm64 and armv7, portrait). **Not yet run on a phone** |
+| Web build (GitHub Pages) | Builds, and plays in desktop Chromium |
 
-## Running
+## Play / install (test builds)
+
+- **Browser (desktop):** https://beggin-r-coder.github.io/tetris-but-better/
+  (keyboard controls below, or click the on-screen buttons)
+- **Android:** download `gravity-shift.apk` from the
+  [`test-build` release](https://github.com/beggin-r-coder/tetris-but-better/releases/tag/test-build)
+  and open it on the phone (allow "install unknown apps" for your browser).
+
+Both are rebuilt by GitHub Actions on every push. See
+[docs/BUILDING.md](docs/BUILDING.md) for the one-time setup (enable Pages)
+and for building locally.
+
+## Running from source
 
 ```bash
 godot --path .
@@ -71,6 +84,7 @@ counter-clockwise), flick down to hard drop, flick up to hold.
 
 ## Documentation
 
+- [docs/BUILDING.md](docs/BUILDING.md): web and Android builds, CI, signing
 - [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md): rules, modes, scoring, design decisions
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): code structure, coordinate frames, data flow
 - [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md): phases and their status

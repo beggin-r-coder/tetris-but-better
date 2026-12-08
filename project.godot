@@ -14,6 +14,7 @@ config/icon="res://assets/icons/icon.svg"
 boot_splash/bg_color=Color(0.0314, 0.0353, 0.051, 1)
 boot_splash/show_image=false
 run/low_processor_mode=false
+config/quit_on_go_back=false
 
 [autoload]
 
@@ -32,6 +33,7 @@ window/size/window_width_override=450
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/stretch/aspect.web="keep"
 window/handheld/orientation=1
 window/vsync/vsync_mode=1
 

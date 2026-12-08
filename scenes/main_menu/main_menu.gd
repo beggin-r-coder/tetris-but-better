@@ -35,6 +35,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _notification(what: int) -> void:
+	# Android back: sub-screen -> home, home -> exit.
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _current != null and _current.name != "home":
+			AudioManager.ui_back()
+			show_screen("home")
+		else:
+			get_tree().quit()
+
+
 func show_screen(id: String) -> void:
 	var next: Control
 	match id:

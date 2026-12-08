@@ -358,6 +358,12 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 			if session != null and not session.is_finished() and not session.is_paused():
 				pause()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			# Android back: results -> menu, playing -> pause, paused -> resume.
+			if _results != null:
+				SceneManager.goto_menu()
+			elif session != null and not session.is_finished():
+				toggle_pause()
 
 
 # --- UI construction --------------------------------------------------------------

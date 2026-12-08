@@ -2,6 +2,20 @@
 
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+- Android export preset (signed APK, arm64 and armv7, portrait, immersive,
+  vibrate) and adaptive launcher icons generated from the SVG.
+- Web export preset (single-threaded, works on GitHub Pages) with a portrait
+  letterbox in landscape browser windows.
+- GitHub Actions workflow: tests, then Web build to Pages and APK to the
+  `test-build` pre-release.
+
+### Fixed
+- The Android back button no longer quits the app mid-game. It pauses or
+  resumes in game and navigates back in menus.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

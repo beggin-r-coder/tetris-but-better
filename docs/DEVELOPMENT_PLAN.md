@@ -57,10 +57,13 @@ Status key: ✅ done · 🟡 partial · ⬜ not started
 - ⬜ Real adapters (AdMob, Play Billing) behind the interface. A consent flow
   (UMP). A "Remove ads" store entry. Rewarded continue in ZEN only.
 
-## Phase 9: Release ⬜
-- ⬜ Install Android SDK and export templates. Add `export_presets.cfg`
-  (arm64-v8a, Gradle build off, min SDK 24, portrait, immersive mode).
-- ⬜ Adaptive icon and splash export. Signing via a keystore kept out of git.
+## Phase 9: Release 🟡
+- ✅ `export_presets.cfg` for Android (template build, arm64 and armv7, portrait,
+  immersive) and Web (no threads)
+- ✅ Adaptive launcher icon. Signing via env vars and CI secrets, keystore kept
+  out of git
+- ✅ CI: tests, then Web to GitHub Pages and APK to the `test-build` pre-release
+- ⬜ Run the APK on real devices
 - ⬜ Device test matrix (see TESTING.md checklist)
 - ⬜ Play Store listing assets, privacy policy (local-only data)
 - ⬜ Optional cloud save and leaderboards for DAILY (needs a backend; not offline-first)

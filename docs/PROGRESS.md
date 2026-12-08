@@ -6,8 +6,8 @@ _Last updated: 2026-12-07 (v0.1.0)_
 
 GRAVITY//SHIFT is a complete, playable game on desktop: five modes, menus,
 progression, themes, audio, settings and saves, all running on a
-deterministic, tested core. It has **not** been built for or run on Android,
-because the dev container had no Android SDK or export templates. Audio and
+deterministic, tested core. It exports to Android (signed APK) and to the web
+(GitHub Pages via CI), but the APK has **not been run on a phone** yet. Audio and
 haptics were never experienced on hardware. PUZZLE LAB is not implemented and
 is not shown in the UI.
 
@@ -25,7 +25,8 @@ is not shown in the UI.
 
 | Item | Notes |
 |---|---|
-| Android build and performance | Needs SDK, templates and a device. See DEVELOPMENT_PLAN Phase 9 |
+| Android on-device run and performance | APK builds and verifies (signature, manifest). Never installed on a device or emulator |
+| GitHub Pages | Needs a one-time *Source: GitHub Actions* switch in repo settings (docs/BUILDING.md) |
 | Audio mix | Generated procedurally, never listened to. Levels may need tuning |
 | Haptics | Patterns exist (`HapticsManager.PATTERNS`), untested on a device |
 | Touch feel | Gesture thresholds and DAS on a real touchscreen |
@@ -74,7 +75,7 @@ is not shown in the UI.
 
 ## Suggested next steps
 
-1. Set up an Android export and profile on a device. Tune the auto quality
+1. Install the `test-build` APK on a phone and profile it. Tune the auto quality
    heuristic.
 2. Listen to the audio mix on a phone and adjust `tools/synth_audio.py` gains.
 3. Playtest balance: the SHIFT interval and settle-clear scoring.

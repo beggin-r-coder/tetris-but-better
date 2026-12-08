@@ -76,7 +76,17 @@ settings, the 20:9 layout, gesture mode, the INFERNO theme, colorblind glyphs.
 - **Haptics** were never felt (desktop no-op).
 - **Touch input** was only exercised through code paths and mouse emulation,
   not on a touchscreen.
-- **No Android build** was made or run.
+- **The Android APK was built but never installed or run.** Verified only
+  statically: `apksigner verify` (v1, v2 and v3 signatures) and
+  `aapt dump badging` (package, portrait orientation, VIBRATE permission,
+  target SDK 34, arm64 and armv7).
+
+## Web build check (2026-12-08)
+
+The release Web export was served locally and driven with Playwright in
+headless Chromium (SwiftShader WebGL2). It boots to the menu, PLAY starts
+SHIFT, and keyboard play works through a gravity shift. No console errors.
+Software rendering gave about 50 FPS (not a performance claim).
 
 ## Manual test checklist (device)
 
